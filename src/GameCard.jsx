@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from 'react'
 
-export default function GameCard({ name, players, emoji, genre }) {
+export default function GameCard({ name, emoji, players, genre }) {
   const [likes, setLikes] = useState(0)
   const [favorite, setFavorite] = useState(false)
 
@@ -13,26 +13,22 @@ export default function GameCard({ name, players, emoji, genre }) {
   }, [])
 
   return (
-    <article className={`game-card${favorite ? ' is-favorite' : ''}`}>
-      <div className="game-card__emoji" aria-hidden="true">
-        {emoji}
-      </div>
+    <div className={favorite ? 'game-card is-favorite' : 'game-card'}>
+      <div className="game-card__emoji">{emoji}</div>
       <h2 className="game-card__name">{name}</h2>
       <p className="game-card__genre">Janr: {genre}</p>
       <p className="game-card__players">O'yinchilar: {players}</p>
       <div className="game-card__buttons">
-        <button className="like-btn" type="button" onClick={() => setLikes(likes + 1)}>
+        <button className="like-btn" onClick={() => setLikes(likes + 1)}>
           👍 {likes}
         </button>
         <button
-          type="button"
-          className="fav-btn"
-          aria-pressed={favorite}
+          className={favorite ? 'fav-btn active' : 'fav-btn'}
           onClick={() => setFavorite(!favorite)}
         >
           ⭐ Sevimli
         </button>
       </div>
-    </article>
+    </div>
   )
 }
