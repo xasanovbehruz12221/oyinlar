@@ -1,34 +1,56 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 
-export default function GameCard({ name, emoji, players, genre }) {
-  const [likes, setLikes] = useState(0)
-  const [favorite, setFavorite] = useState(false)
+function GameCard({
+  name,
+  emoji,
+  rating,
+  genre,
+  players,
+  likes,
+  isFavorite,
+  onLike,
+  onToggleFavorite,
+  onEdit,
+}) {
+  useEffect(() => {
+    console.log('Kartochka chiqdi')
+  }, [])
 
   useEffect(() => {
     document.title = `${likes} like`
   }, [likes])
 
-  useEffect(() => {
-    console.log('Kartochka chiqdi')
-  }, [])
+  function handleEdit() {
+    const yangiNom = window.prompt('Yangi nom:', name)
+
+    if (yangiNom?.trim()) {
+      onEdit(yangiNom.trim())
+    }
+  }
 
   return (
-    <div className={favorite ? 'game-card is-favorite' : 'game-card'}>
-      <div className="game-card__emoji">{emoji}</div>
-      <h2 className="game-card__name">{name}</h2>
-      <p className="game-card__genre">Janr: {genre}</p>
-      <p className="game-card__players">O'yinchilar: {players}</p>
-      <div className="game-card__buttons">
-        <button className="like-btn" onClick={() => setLikes(likes + 1)}>
-          👍 {likes}
-        </button>
+    <article className={isFavorite ? 'game-card is-favorite' : 'game-card'}>
+      <div className="emoji" aria-hidden="true">{emoji}</div>
+      <h2>{name}</h2>
+      <p className="meta">🎮 {genre}</p>
+      <p className="meta">👥 {players} o'yinchi</p>
+      <p className="meta">⭐ {rating}</p>
+
+      <div className="actions">
+        <button type="button" onClick={onLike}>👍 {likes}</button>
         <button
-          className={favorite ? 'fav-btn active' : 'fav-btn'}
-          onClick={() => setFavorite(!favorite)}
+          type="button"
+          onClick={onToggleFavorite}
+          className={isFavorite ? 'fav active' : 'fav'}
         >
-          ⭐ Sevimli
+          {isFavorite ? '⭐ Sevimlidan olib tashlash' : '⭐ Sevimli'}
+        </button>
+        <button type="button" onClick={handleEdit} aria-label={`${name} nomini tahrirlash`}>
+          ✏️
         </button>
       </div>
-    </div>
+    </article>
   )
 }
+
+export default GameCard
