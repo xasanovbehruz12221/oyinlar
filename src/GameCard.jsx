@@ -1,56 +1,42 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
-function GameCard({
-  name,
-  emoji,
-  rating,
-  genre,
-  players,
-  likes,
-  isFavorite,
-  onLike,
-  onToggleFavorite,
-  onEdit,
-}) {
-  useEffect(() => {
-    console.log('Kartochka chiqdi')
-  }, [])
+export default function GameCard({ name, emoji, rating, genre, players }) {
+  const [likes, setLikes] = useState(0)
+  const [sevimli, setSevimli] = useState(false)
 
   useEffect(() => {
     document.title = `${likes} like`
   }, [likes])
 
-  function handleEdit() {
-    const yangiNom = window.prompt('Yangi nom:', name)
-
-    if (yangiNom?.trim()) {
-      onEdit(yangiNom.trim())
-    }
-  }
+  useEffect(() => {
+    console.log('Kartochka chiqdi')
+  }, [])
 
   return (
-    <article className={isFavorite ? 'game-card is-favorite' : 'game-card'}>
-      <div className="emoji" aria-hidden="true">{emoji}</div>
-      <h2>{name}</h2>
-      <p className="meta">🎮 {genre}</p>
-      <p className="meta">👥 {players} o'yinchi</p>
-      <p className="meta">⭐ {rating}</p>
+    <div className="game-card">
+      <div className="game-emoji">{emoji}</div>
+      <h3 className="game-title">{name}</h3>
+      <p className="game-genre">Janr: {genre}</p>
+      <p className="game-players">O‘yinchilar: {players}</p>
+      <p className="game-rating">⭐ {rating}</p>
 
-      <div className="actions">
-        <button type="button" onClick={onLike}>👍 {likes}</button>
+      <div className="game-actions">
         <button
           type="button"
-          onClick={onToggleFavorite}
-          className={isFavorite ? 'fav active' : 'fav'}
+          className="like-btn"
+          onClick={() => setLikes((prev) => prev + 1)}
         >
-          {isFavorite ? '⭐ Sevimlidan olib tashlash' : '⭐ Sevimli'}
+          👍 {likes}
         </button>
-        <button type="button" onClick={handleEdit} aria-label={`${name} nomini tahrirlash`}>
-          ✏️
+
+        <button
+          type="button"
+          className={sevimli ? 'fav-btn active' : 'fav-btn'}
+          onClick={() => setSevimli((prev) => !prev)}
+        >
+          ⭐ Sevimli
         </button>
       </div>
-    </article>
+    </div>
   )
 }
-
-export default GameCard

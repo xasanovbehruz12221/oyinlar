@@ -1,107 +1,205 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import GameCard from './GameCard.jsx'
+import UserCard from './UserCard.jsx'
 
-const boshlangichOyinlar = [
-  { id: 1, name: 'Minecraft', players: '1-8', emoji: '⛏️', genre: 'Sandbox', rating: 4.9, likes: 12, isFavorite: false },
-  { id: 2, name: 'FIFA 25', players: '1-4', emoji: '⚽', genre: 'Sport', rating: 4.5, likes: 8, isFavorite: false },
-  { id: 3, name: 'GTA V', players: '1-30', emoji: '🚗', genre: 'Action', rating: 4.8, likes: 20, isFavorite: false },
-  { id: 4, name: 'Counter-Strike 2', players: '2-10', emoji: '🔫', genre: 'Shooter', rating: 4.7, likes: 15, isFavorite: false },
-  { id: 5, name: 'Among Us', players: '4-15', emoji: '👽', genre: 'Party', rating: 4.2, likes: 6, isFavorite: false },
-  { id: 6, name: 'Roblox', players: '1-100', emoji: '🧱', genre: 'Sandbox', rating: 4.4, likes: 9, isFavorite: false },
-  { id: 7, name: 'Fortnite', players: '1-100', emoji: '🏹', genre: 'Battle Royale', rating: 4.6, likes: 11, isFavorite: false },
+const USERS_URL = 'https://jsonplaceholder.typicode.com/users'   
+
+const INITIAL_GAMES = [
+  { id: 1, name: 'Counter-Strike 2', players: '5v5', emoji: '🔫', rating: 9.2, genre: 'Shooter', top: true },
+  { id: 2, name: 'GTA V', players: '1-4', emoji: '🚗', rating: 9.5, genre: 'Action', top: true },
+  { id: 3, name: 'FIFA 25', players: '1-4', emoji: '⚽', rating: 8.1, genre: 'Sport', top: false },
+  { id: 4, name: 'Minecraft', players: '1-8', emoji: '⛏️', rating: 9.0, genre: 'Sandbox', top: true },
+  { id: 5, name: 'God of War', players: '1', emoji: '🪓', rating: 9.4, genre: 'Action', top: false },
+  { id: 6, name: 'Zelda', players: '1', emoji: '🗡️', rating: 9.6, genre: 'Adventure', top: true },
+  { id: 7, name: 'Among Us', players: '4-10', emoji: '👽', rating: 7.8, genre: 'Party', top: false },
 ]
 
-function App() {
-  const [games, setGames] = useState(boshlangichOyinlar)
-  const [showOnlyFavorites, setShowOnlyFavorites] = useState(false)
-  const [yangiNom, setYangiNom] = useState('')
+export default function App() {
+  // --- O'yinlar CRUD holatlari ---
+  const [games, setGames] = useState(INITIAL_GAMES)
+  const [onlyTop, setOnlyTop] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [formError, setFormError] = useState('')
 
-  function handleLike(id) {
-    setGames((prev) => prev.map((g) => (
-      g.id === id ? { ...g, likes: g.likes + 1 } : g
-    )))
+  // --- API foydalanuvchilar holatlari ---
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [apiError, setApiError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadUsers() {
+      try {
+        setLoading(true)
+        setApiError('')
+
+        const response = await fetch(USERS_URL)
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`)
+        }
+        const data = await response.json()
+
+        if (!cancelled) {
+          setUsers(data)
+        }
+      } catch (err) {
+        console.error('Xato:', err)
+        if (!cancelled) {
+          setApiError(err.message)
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadUsers()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // O'yin qo'shish (push/splice YO'Q — spread ishlatiladi)
+  function handleAddGame(e) {
+    e.preventDefault()
+    const trimmed = newName.trim()
+
+    if (!trimmed) {
+      setFormError("Bo'sh nom bilan o'yin qo'shilmaydi!")
+      return
+    }
+
+    const yangiOyin = {
+      id: Date.now(),
+      name: trimmed,
+      players: '1',
+      emoji: '🎮',
+      rating: 8.0,
+      genre: 'Arcade',
+      top: false,
+    }
+
+    setGames((prev) => [...prev, yangiOyin])
+    setNewName('')
+    setFormError('')
   }
 
-  function handleToggleFavorite(id) {
-    setGames((prev) => prev.map((g) => (
-      g.id === id ? { ...g, isFavorite: !g.isFavorite } : g
-    )))
+  // O'yin nomini tahrirlash: map + spread
+  function handleEdit(id) {
+    const yangiNom = window.prompt("Yangi o'yin nomini kiriting:")
+    if (!yangiNom || !yangiNom.trim()) return
+
+    setGames((prev) =>
+      prev.map((g) => (g.id === id ? { ...g, name: yangiNom.trim() } : g)),
+    )
   }
 
-  function handleEdit(id, nom) {
-    setGames((prev) => prev.map((g) => (
-      g.id === id ? { ...g, name: nom } : g
-    )))
+  // Top belgisini almashtirish: map + spread
+  function toggleTop(id) {
+    setGames((prev) =>
+      prev.map((g) => (g.id === id ? { ...g, top: !g.top } : g)),
+    )
   }
 
-  function handleAdd(event) {
-    event.preventDefault()
-    const name = yangiNom.trim()
-
-    if (!name) return
-
-    setGames((prev) => [
-      ...prev,
-      {
-        id: prev.reduce((maxId, game) => Math.max(maxId, game.id), 0) + 1,
-        name,
-        players: '1',
-        emoji: '🎮',
-        genre: 'Boshqa',
-        rating: 0,
-        likes: 0,
-        isFavorite: false,
-      },
-    ])
-    setYangiNom('')
-  }
-
-  const korinadigan = showOnlyFavorites
-    ? games.filter((g) => g.isFavorite === true)
-    : games
+  // Filtr faqat ko'rinishni o'zgartiradi, asl massiv tegilmaydi
+  const visibleGames = onlyTop ? games.filter((g) => g.top) : games
 
   return (
-    <main className="app">
-      <h1>Mening o'yinlarim</h1>
+    <div className="app">
+      {/* ================= O'YINLAR BO'LIMI ================= */}
+      <section>
+        <h1>Mening o‘yinlarim</h1>
 
-      <div className="toolbar">
-        <form className="add-game-form" onSubmit={handleAdd}>
-          <label className="visually-hidden" htmlFor="new-game-name">Yangi o'yin nomi</label>
-          <input
-            id="new-game-name"
-            value={yangiNom}
-            onChange={(event) => setYangiNom(event.target.value)}
-            placeholder="Yangi o'yin nomi"
-          />
-          <button className="add-btn" type="submit">Qo'shish</button>
-        </form>
-        <button
-          type="button"
-          onClick={() => setShowOnlyFavorites((v) => !v)}
-          className={showOnlyFavorites ? 'filter-btn active' : 'filter-btn'}
-          aria-pressed={showOnlyFavorites}
-        >
-          {showOnlyFavorites ? 'Barchasini ko\u2019rsatish' : 'Faqat Top'}
-        </button>
-      </div>
-
-      {korinadigan.length === 0 ? (
-        <p className="empty">Hali o'yin yo'q</p>
-      ) : (
-        <div className="grid">
-          {korinadigan.map((g) => (
-            <GameCard
-              key={g.id}
-              {...g}
-              onLike={() => handleLike(g.id)}
-              onToggleFavorite={() => handleToggleFavorite(g.id)}
-              onEdit={(nom) => handleEdit(g.id, nom)}
+        <div className="controls">
+          <form className="add-form" onSubmit={handleAddGame}>
+            <input
+              type="text"
+              placeholder="Yangi o'yin nomi..."
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
             />
-          ))}
+            <button type="submit" className="primary">
+              ➕ Qo‘shish
+            </button>
+          </form>
+
+          <button
+            type="button"
+            className={onlyTop ? 'filter-btn active' : 'filter-btn'}
+            onClick={() => setOnlyTop((prev) => !prev)}
+          >
+            {onlyTop ? '⭐ Faqat Top (yoqilgan)' : '☆ Faqat Top'}
+          </button>
         </div>
-      )}
-    </main>
+
+        {formError && <p className="error">{formError}</p>}
+
+        {visibleGames.length === 0 ? (
+          <p className="empty">Hali o‘yin yo‘q</p>
+        ) : (
+          <div className="game-grid">
+            {visibleGames.map((game) => (
+              <div key={game.id} className="game-wrapper">
+                <GameCard
+                  name={game.name}
+                  emoji={game.emoji}
+                  rating={game.rating}
+                  genre={game.genre}
+                  players={game.players}
+                />
+                <div className="game-crud">
+                  <button type="button" onClick={() => handleEdit(game.id)}>
+                    ✏️ Tahrirlash
+                  </button>
+                  <button type="button" onClick={() => toggleTop(game.id)}>
+                    {game.top ? '⭐ Top' : '☆ Top'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <hr className="divider" />
+
+      {/* ================= FOYDALANUVCHILAR (API) BO'LIMI ================= */}
+      <section>
+        <h1>Foydalanuvchilar</h1>
+
+        {loading && (
+          <>
+            <p className="status">Yuklanmoqda…</p>
+            <div className="user-list">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="skeleton-card" />
+              ))}
+            </div>
+          </>
+        )}
+
+        {!loading && apiError && (
+          <p className="status error">Xato: {apiError}</p>
+        )}
+
+        {!loading && !apiError && (
+          <>
+            <p className="status">{users.length} ta foydalanuvchi</p>
+            <div className="user-list">
+              {users.map((user) => (
+                <UserCard
+                  key={user.id}
+                  name={user.name}
+                  email={user.email}
+                  city={user.address?.city}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+    </div>
   )
 }
-
-export default App
