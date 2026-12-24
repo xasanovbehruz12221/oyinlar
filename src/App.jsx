@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import GameCard from './GameCard.jsx'
+import PostsCrud from './PostsCrud.jsx'
 import UserCard from './UserCard.jsx'
 
 const USERS_URL = 'https://jsonplaceholder.typicode.com/users'
@@ -204,6 +205,10 @@ export default function App() {
           </>
         )}
       </section>
+
+      <hr className="divider" />
+
+      <PostsCrud />
     </div>
   )
 }
