@@ -226,6 +226,72 @@ button.primary:hover {
   font-size: 0.9rem;
 }
 
+.posts-crud__forms,
+.posts-crud__results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.posts-crud__forms {
+  margin-bottom: 18px;
+}
+
+.posts-crud__form,
+.posts-crud__delete,
+.posts-crud__result {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.posts-crud__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.posts-crud__form h2,
+.posts-crud__delete h2,
+.posts-crud__result h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.posts-crud__form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.posts-crud__form input,
+.posts-crud__form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d7dbe6;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.posts-crud__form textarea {
+  resize: vertical;
+}
+
+.posts-crud__delete button {
+  width: 100%;
+}
+
+.posts-crud__result pre {
+  max-height: 220px;
+  overflow: auto;
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+}
+
 .skeleton-card {
   height: 96px;
   border-radius: 14px;
