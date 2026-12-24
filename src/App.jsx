@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import GameCard from './GameCard.jsx'
 import UserCard from './UserCard.jsx'
 
-const USERS_URL = 'https://jsonplaceholder.typicode.com/users'   
+const USERS_URL = 'https://jsonplaceholder.typicode.com/users'
 
 const INITIAL_GAMES = [
   { id: 1, name: 'Counter-Strike 2', players: '5v5', emoji: '🔫', rating: 9.2, genre: 'Shooter', top: true },
@@ -138,29 +138,33 @@ export default function App() {
 
         {visibleGames.length === 0 ? (
           <p className="empty">Hali o‘yin yo‘q</p>
-        ) : (
-          <div className="game-grid">
-            {visibleGames.map((game) => (
-              <div key={game.id} className="game-wrapper">
-                <GameCard
-                  name={game.name}
-                  emoji={game.emoji}
-                  rating={game.rating}
-                  genre={game.genre}
-                  players={game.players}
-                />
-                <div className="game-crud">
-                  <button type="button" onClick={() => handleEdit(game.id)}>
-                    ✏️ Tahrirlash
-                  </button>
-                  <button type="button" onClick={() => toggleTop(game.id)}>
-                    {game.top ? '⭐ Top' : '☆ Top'}
-                  </button>
-                </div>
+        ) : null}
+
+        <div className="game-grid">
+          {games.map((game) => (
+            <div
+              key={game.id}
+              className="game-wrapper"
+              style={{ display: onlyTop && !game.top ? 'none' : undefined }}
+            >
+              <GameCard
+                name={game.name}
+                emoji={game.emoji}
+                rating={game.rating}
+                genre={game.genre}
+                players={game.players}
+              />
+              <div className="game-crud">
+                <button type="button" onClick={() => handleEdit(game.id)}>
+                  ✏️ Tahrirlash
+                </button>
+                <button type="button" onClick={() => toggleTop(game.id)}>
+                  {game.top ? '⭐ Top' : '☆ Top'}
+                </button>
               </div>
-            ))}
-          </div>
-        )}
+            </div>
+          ))}
+        </div>
       </section>
 
       <hr className="divider" />
